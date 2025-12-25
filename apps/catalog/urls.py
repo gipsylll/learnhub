@@ -1,0 +1,53 @@
+from django.urls import path
+
+from apps.catalog.views import (
+    CourseCreateView,
+    CourseDetailView,
+    CourseListView,
+    CoursePublishView,
+    CourseReviewCreateView,
+    CourseReviewDetailView,
+    CourseReviewListView,
+    CourseReviewerCreateView,
+    CourseReviewerDetailView,
+    CourseReviewerListView,
+    CourseUpdateView,
+    LessonCreateView,
+    LessonDetailView,
+    LessonListAllView,
+    LessonListView,
+    LessonUpdateView,
+    ModuleCreateView,
+    ModuleDetailView,
+    ModuleListAllView,
+    ModuleListView,
+    ModuleUpdateView,
+)
+from apps.catalog.views.course_with_tests import CourseTestsView, CourseWithTestsView
+
+app_name = "catalog"
+urlpatterns = [
+    path("courses/", CourseListView.as_view(), name="course-list"),
+    path("courses/<uuid:course_id>/", CourseDetailView.as_view(), name="course-detail"),
+    path("courses/<uuid:course_id>/full/", CourseWithTestsView.as_view(), name="course-with-tests"),
+    path("courses/<uuid:course_id>/tests/", CourseTestsView.as_view(), name="course-tests"),
+    path("courses/<uuid:course_id>/update/", CourseUpdateView.as_view(), name="course-update"),
+    path("courses/<uuid:course_id>/publish/", CoursePublishView.as_view(), name="course-publish"),
+    path("courses/create/", CourseCreateView.as_view(), name="course-create"),
+    path("modules/", ModuleListAllView.as_view(), name="module-list-all"),
+    path("courses/<uuid:course_id>/modules/", ModuleListView.as_view(), name="module-list"),
+    path("modules/<uuid:module_id>/", ModuleDetailView.as_view(), name="module-detail"),
+    path("courses/<uuid:course_id>/modules/create/", ModuleCreateView.as_view(), name="module-create"),
+    path("modules/<uuid:module_id>/update/", ModuleUpdateView.as_view(), name="module-update"),
+    path("lessons/", LessonListAllView.as_view(), name="lesson-list-all"),
+    path("modules/<uuid:module_id>/lessons/", LessonListView.as_view(), name="lesson-list"),
+    path("lessons/<uuid:lesson_id>/", LessonDetailView.as_view(), name="lesson-detail"),
+    path("modules/<uuid:module_id>/lessons/create/", LessonCreateView.as_view(), name="lesson-create"),
+    path("lessons/<uuid:lesson_id>/update/", LessonUpdateView.as_view(), name="lesson-update"),
+    path("reviews/", CourseReviewListView.as_view(), name="review-list"),
+    path("reviews/<uuid:review_id>/", CourseReviewDetailView.as_view(), name="review-detail"),
+    path("reviews/create/", CourseReviewCreateView.as_view(), name="review-create"),
+    path("reviewers/", CourseReviewerListView.as_view(), name="reviewer-list"),
+    path("reviewers/<uuid:reviewer_id>/", CourseReviewerDetailView.as_view(), name="reviewer-detail"),
+    path("reviewers/create/", CourseReviewerCreateView.as_view(), name="reviewer-create"),
+]

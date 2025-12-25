@@ -1,0 +1,109 @@
+[project]
+name = "online-course-platform-with-shaman"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "django>=5.2.8",
+    "watchfiles>=0.21.0",
+    "watchdog>=3.0.0",
+    "isort>=7.0.0",
+    "mypy>=1.18.2",
+    "django-stubs[compatible-mypy]>=5.0.2",
+    "django-stubs-ext>=5.0.2",
+    "ruff>=0.14.4",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.12.0",
+    "psycopg[binary]>=3.2.0",
+    "djangorestframework>=3.16.1",
+    "drf-spectacular>=0.29.0",
+    "django-unfold>=0.71.0",
+    "django-cors-headers>=4.3.1",
+    "django-filter>=25.2",
+    "basedpyright>=1.36.2",
+    "ty>=0.0.6",
+    "reportlab>=4.0.0",
+    "fonttools>=4.61.1",
+]
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+pythonVersion = "3.13"
+pythonPlatform = "Linux"
+reportUnknownMemberType = false
+exclude = ["**/.venv", "**/__pycache__", "**/tests/**", "**/*_test.py", "**/test_*.py", "test*.py"]
+
+[tool.ty.src]
+exclude = ["hharon/pkg", "hharon_api"]
+
+[tool.mypy]
+exclude = [ ".*_test.py", ".*test.*\\.py", ".*/tests/.*"]
+plugins = "pydantic.mypy"
+
+[tool.ruff]
+exclude = [".venv", "**/tests/**", "**/*_test.py", "**/test_*.py", "test*.py",  "scripts/"]
+line-length = 120
+indent-width = 4
+target-version = "py313"
+fix = true
+
+[tool.coverage.run]
+omit = ["hharon/pkg", "hharon_api"]
+
+[tool.coverage.report]
+omit = ["hharon/pkg", "hharon"]
+
+[tool.ruff.format]
+preview = true
+
+[tool.ruff.lint]
+select = ["ALL"]
+fixable = ["ALL"]
+ignore = ["ANN", "D", "EM101", "RUF001", "BLE001", "SIM103", "ASYNC109", "TRY003", "PLW0602", "TC001", "ISC003", "COM812", "T201", "PLR2004", "PLR1722", "E501", "S101", "PLC0415", "TRY300"]
+unfixable = []
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["E402", "F401", "TID252", "PLC0414"]
+"**/{tests,docs,tools}/*" = ["E402"]
+"tests/**/*" = ["S101"]
+"*_test.py" = ["ANN", "S", "S101", "TRY", "PGH003", "FBT", "PT012", "N801", "ARG002", "SLF001", "PLR", "SIM"]
+"scripts/*" = ["T201", "ASYNC", "A004", "A001", "TRY003", "SLF001"]
+"alembic/*" = ["INP001"]
+
+[tool.ruff.lint.flake8-bandit]
+check-typed-exception = true
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.pycodestyle]
+max-line-length = 128
+
+[tool.ruff.lint.isort]
+case-sensitive = true
+force-single-line = false
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = []
+
+[tool.ruff.lint.flake8-type-checking]
+runtime-evaluated-base-classes = [
+    "pydantic.BaseModel",
+    "pydantic_settings.BaseSettings",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "apps.settings"
+python_files = ["test_*.py"]
+
+[tool.django-stubs]
+django_settings_module = "apps.settings"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "pytest>=8.3.0",
+    "pytest-django>=4.9.0",
+]

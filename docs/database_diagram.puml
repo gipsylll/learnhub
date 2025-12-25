@@ -1,0 +1,170 @@
+@startuml Online_Courses_Platform
+
+!define ENTITY_COLOR #E8F4FD
+!define RELATIONSHIP_COLOR #4A90E2
+
+skinparam class {
+    BackgroundColor ENTITY_COLOR
+    BorderColor #2C5282
+    ArrowColor RELATIONSHIP_COLOR
+}
+
+title Платформа онлайн-курсов
+
+package "Core" {
+    entity "users" as users {
+        * user_id : SERIAL <<PK>>
+        --
+        * username : VARCHAR(50) <<UK>>
+        * email : VARCHAR(100) <<UK>>
+        password_hash : VARCHAR(255)
+        first_name : VARCHAR(50)
+        last_name : VARCHAR(50)
+        * role : user_role <<ENUM>>
+        * created_at : TIMESTAMPTZ
+        * is_active : BOOLEAN
+        avatar_s3_bucket : VARCHAR(63)
+        avatar_s3_object_key : VARCHAR(1024)
+    }
+
+    entity "courses" as courses {
+        * course_id : SERIAL <<PK>>
+        --
+        * title : VARCHAR(200)
+        description : TEXT
+        instructor_id : INT <<FK>>
+        is_published : BOOLEAN
+        created_at : TIMESTAMPTZ
+    }
+
+    entity "course_prerequisites" as prereq {
+        * course_id : INT <<FK>>
+        * required_course_id : INT <<FK>>
+        --
+        <<PK>> (course_id, required_course_id)
+    }
+
+    entity "modules" as modules {
+        * module_id : SERIAL <<PK>>
+        --
+        * course_id : INT <<FK>>
+        * title : VARCHAR(200)
+        description : TEXT
+        * order_number : INT
+        is_mandatory : BOOLEAN
+        --
+        <<UK>> (course_id, order_number)
+    }
+
+    entity "lessons" as lessons {
+        * lesson_id : SERIAL <<PK>>
+        --
+        * module_id : INT <<FK>>
+        * title : VARCHAR(200)
+        content : TEXT
+        video_url : VARCHAR(500)
+        duration_minutes : INT
+        * order_number : INT
+        is_mandatory : BOOLEAN
+        --
+        <<UK>> (module_id, order_number)
+    }
+
+    entity "course_enrollments" as enroll {
+        * enrollment_id : SERIAL <<PK>>
+        --
+        * student_id : INT <<FK>>
+        * course_id : INT <<FK>>
+        enrolled_at : TIMESTAMPTZ
+        * status : enrollment_status <<ENUM>>
+        completion_date : TIMESTAMPTZ
+        final_grade : DECIMAL(5,2)
+        --
+        <<UK>> (student_id, course_id)
+    }
+
+    entity "lesson_progress" as progress {
+        * enrollment_id : INT <<FK>>
+        * lesson_id : INT <<FK>>
+        --
+        * status : lesson_progress_status <<ENUM>>
+        started_at : TIMESTAMPTZ
+        completed_at : TIMESTAMPTZ
+        time_spent_minutes : INT
+        --
+        <<PK>> (enrollment_id, lesson_id)
+    }
+
+    entity "assignments" as assign {
+        * assignment_id : SERIAL <<PK>>
+        --
+        * lesson_id : INT <<FK>>
+        * title : VARCHAR(200)
+        description : TEXT
+        due_date : TIMESTAMPTZ
+        * max_score : DECIMAL(5,2)
+        is_mandatory : BOOLEAN
+    }
+
+    entity "assignment_submissions" as subs {
+        * submission_id : SERIAL <<PK>>
+        --
+        * assignment_id : INT <<FK>>
+        * student_id : INT <<FK>>
+        submitted_at : TIMESTAMPTZ
+        content : TEXT
+        s3_bucket : VARCHAR(63)
+        s3_object_key : VARCHAR(1024)
+        * status : submission_status <<ENUM>>
+        score : DECIMAL(5,2)
+        feedback : TEXT
+        reviewed_by : INT <<FK>>
+        reviewed_at : TIMESTAMPTZ
+    }
+
+    entity "certificates" as certs {
+        * certificate_id : SERIAL <<PK>>
+        --
+        * enrollment_id : INT <<FK>> <<UK>>
+        * certificate_number : VARCHAR(50) <<UK>>
+        issued_at : TIMESTAMPTZ
+        certificate_url : VARCHAR(500)
+    }
+}
+
+' Связи
+users ||--o{ courses : "instructs"
+users ||--o{ enroll : "enrolls as student"
+users ||--o{ subs : "submits"
+users ||--o{ subs : "reviews"
+
+courses ||--o{ prereq : "requires"
+prereq }o--|| courses : "is prerequisite"
+
+courses ||--o{ modules : "contains"
+modules ||--o{ lessons : "has"
+lessons ||--o{ assign : "has assignment"
+
+enroll ||--o{ progress : "tracks lesson progress"
+lessons ||--o{ progress : "per lesson"
+
+assign ||--o{ subs : "has submissions"
+enroll ||--o{ certs : "earns certificate"
+
+' note top of users
+'   role: student | instructor |\nreviewer | admin
+' end note
+
+' note right of progress
+'   status default: not_started
+' end note
+
+' note bottom of subs
+'   S3: bucket + object_key\n(never raw URL)
+' end note
+
+' note right of prereq
+'   Ensures: to start course A,\nyou must complete course B
+' end note
+
+@enduml
