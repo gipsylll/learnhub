@@ -1,0 +1,41 @@
+x-logging-common: &logging-common
+  logging:
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  db-test:
+    image: postgres:16-alpine
+    container_name: ocp-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-online_courses}
+      POSTGRES_USER: ${POSTGRES_USER:-ocp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ocp}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    <<: *logging-common
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: ocp-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@example.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-admin}
+    ports:
+      - "8080:80"
+    depends_on:
+      db-test:
+        condition: service_healthy
+    restart: unless-stopped
+    <<: *logging-common
+volumes:
+  postgres_data:
