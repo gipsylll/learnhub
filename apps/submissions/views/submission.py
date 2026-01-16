@@ -1,5 +1,6 @@
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
+from rest_framework.mixins import ListModelMixin
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
@@ -154,7 +155,7 @@ class SubmissionViewSet(viewsets.ModelViewSet):
             return Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
 
-class SubmissionReviewView(viewsets.GenericViewSet):
+class SubmissionReviewView(ListModelMixin, viewsets.GenericViewSet):
     serializer_class = SubmissionReviewSerializer
     permission_classes = [IsAuthenticated, IsReviewerOrReadOnly]
     service = SubmissionService()
@@ -195,6 +196,16 @@ class SubmissionReviewView(viewsets.GenericViewSet):
             return base_queryset.filter(assignment__in=assignments)
 
         return base_queryset.none()
+
+    def get_serializer_class(self):  # type: ignore[override]
+        if self.action == "list":
+            return SubmissionSerializer
+        return SubmissionReviewSerializer
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context["request"] = self.request
+        return context
 
     @action(detail=True, methods=["post"])
     def review(self, request, pk=None):

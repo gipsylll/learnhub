@@ -120,6 +120,7 @@ export const assignmentService = {
 export const submissionService = {
   getSubmissions: (params = {}) => api.get('/submissions/submissions/', { params }),
   getSubmission: (id) => api.get(`/submissions/submissions/${id}/`),
+  getSubmissionsForReview: (params = {}) => api.get('/submissions/submissions-review/', { params }),
   createSubmission: (data) => {
     const formData = new FormData();
     if (data.assignment) formData.append('assignment', data.assignment);

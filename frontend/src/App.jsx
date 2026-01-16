@@ -17,7 +17,10 @@ import Submissions from './pages/Submissions';
 import SubmissionDetail from './pages/SubmissionDetail';
 import SubmitAssignment from './pages/SubmitAssignment';
 import LessonAssignments from './pages/LessonAssignments';
+import ReviewSubmissions from './pages/ReviewSubmissions';
 import Certificates from './pages/Certificates';
+import CreateCourse from './pages/CreateCourse';
+import CreateModule from './pages/CreateModule';
 
 function App() {
   useEffect(() => {
@@ -36,13 +39,16 @@ function App() {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/courses" element={<Courses />} />
-              <Route path="/courses/:id" element={<CourseDetail />} />
+              <Route path="/courses/create" element={<CreateCourse />} />
+              <Route path="/courses/:courseId" element={<CourseDetail />} />
+              <Route path="/courses/:courseId/modules/create" element={<CreateModule />} />
               <Route path="/courses/:courseId/lessons/:lessonId" element={<Lesson />} />
               <Route path="/courses/:courseId/lessons/:lessonId/assignments" element={<LessonAssignments />} />
               <Route path="/my-courses" element={<MyCourses />} />
               <Route path="/my-courses/:id" element={<EnrolledCourse />} />
               <Route path="/submissions" element={<Submissions />} />
               <Route path="/submissions/:id" element={<SubmissionDetail />} />
+              <Route path="/review-submissions" element={<ReviewSubmissions />} />
               <Route path="/assignments/:assignmentId/submit" element={<SubmitAssignment />} />
               <Route path="/certificates" element={<Certificates />} />
               <Route path="/login" element={<Login />} />

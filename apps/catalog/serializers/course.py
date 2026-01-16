@@ -3,9 +3,9 @@ from typing import Any
 from rest_framework import serializers
 
 from apps.accounts.serializers import UserSerializer
-from apps.catalog.models import Course, CoursePrerequisite
+from apps.catalog.models import Course, CoursePrerequisite, CourseReview
 from apps.catalog.serializers.module import ModuleSerializer
-from apps.catalog.models import CourseReview
+
 
 class CoursePrerequisiteSerializer(serializers.ModelSerializer[CoursePrerequisite]):
     required_course_title = serializers.CharField(source="required_course.title", read_only=True)

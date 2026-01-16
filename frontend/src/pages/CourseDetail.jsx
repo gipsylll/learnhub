@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { BookOpen, Clock, User, Star, Play, CheckCircle, Lock, ChevronRight, MessageSquare, Send, Trash2, Edit2, ChevronLeft } from 'lucide-react';
+import { BookOpen, Clock, User, Star, Play, CheckCircle, Lock, ChevronRight, MessageSquare, Send, Trash2, Edit2, ChevronLeft, Plus } from 'lucide-react';
+import { moduleService } from '../services/api';
 import { courseService, enrollmentService, reviewService } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 
 const CourseDetail = () => {
-  const { id } = useParams();
+  const { id: courseId } = useParams();
+  const id = courseId;
   const navigate = useNavigate();
   const { user } = useAuth();
   const [course, setCourse] = useState(null);
@@ -246,7 +248,18 @@ const CourseDetail = () => {
 
         {course.modules && course.modules.length > 0 && (
           <div className="bg-white rounded-lg shadow-sm p-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Программа курса</h2>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-bold text-gray-900">Программа курса</h2>
+              {(user?.role === 'instructor' || user?.role === 'admin') && course.instructor?.id === user?.id && (
+                <Link
+                  to={`/courses/${id}/modules/create`}
+                  className="inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium"
+                >
+                  <Plus className="h-5 w-5 mr-2" />
+                  Создать модуль
+                </Link>
+              )}
+            </div>
             <div className="space-y-4">
               {course.modules.map((module, moduleIndex) => (
                 <div key={module.id} className="border border-gray-200 rounded-lg overflow-hidden">
@@ -257,9 +270,20 @@ const CourseDetail = () => {
                       </h3>
                       <p className="text-sm text-gray-600 mt-1">{module.description}</p>
                     </div>
-                    <span className="text-sm text-gray-500">
-                      {module.lessons?.length || 0} уроков
-                    </span>
+                    <div className="flex items-center gap-4">
+                      <span className="text-sm text-gray-500">
+                        {module.lessons?.length || 0} уроков
+                      </span>
+                      {(user?.role === 'instructor' || user?.role === 'admin') && course.instructor?.id === user?.id && (
+                        <Link
+                          to={`/courses/${id}/modules/${module.id}/lessons/create`}
+                          className="inline-flex items-center px-3 py-1 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium"
+                        >
+                          <Plus className="h-4 w-4 mr-1" />
+                          Добавить урок
+                        </Link>
+                      )}
+                    </div>
                   </div>
                   {module.lessons && module.lessons.length > 0 && (
                     <div className="px-6 py-4">

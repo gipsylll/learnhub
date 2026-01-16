@@ -17,30 +17,40 @@ const Header = () => {
   return (
     <header className="bg-white shadow-sm sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          <Link to="/" className="flex items-center space-x-2">
+        <div className="flex justify-between items-center h-20 py-3">
+          <Link to="/" className="flex items-center space-x-3">
             <div className="bg-indigo-600 p-2 rounded-lg">
               <BookOpen className="h-6 w-6 text-white" />
             </div>
             <span className="text-2xl font-bold text-gray-900">LearnHub</span>
           </Link>
 
-          <nav className="hidden md:flex items-center space-x-8">
-            <Link to="/" className="text-gray-700 hover:text-indigo-600 font-medium">
+          <nav className="hidden lg:flex items-center gap-1">
+            <Link to="/" className="px-4 py-2 text-gray-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg font-medium transition-colors">
               Главная
             </Link>
-            <Link to="/courses" className="text-gray-700 hover:text-indigo-600 font-medium">
+            <Link to="/courses" className="px-4 py-2 text-gray-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg font-medium transition-colors">
               Курсы
             </Link>
             {user && (
               <>
-                <Link to="/my-courses" className="text-gray-700 hover:text-indigo-600 font-medium">
+                <Link to="/my-courses" className="px-4 py-2 text-gray-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg font-medium transition-colors">
                   Мои курсы
                 </Link>
-                <Link to="/submissions" className="text-gray-700 hover:text-indigo-600 font-medium">
+                <Link to="/submissions" className="px-4 py-2 text-gray-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg font-medium transition-colors">
                   Задания
                 </Link>
-                <Link to="/certificates" className="text-gray-700 hover:text-indigo-600 font-medium">
+                {(user.role === 'instructor' || user.role === 'admin') && (
+                  <>
+                    <Link to="/courses/create" className="px-4 py-2 text-gray-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg font-medium transition-colors">
+                      Создать курс
+                    </Link>
+                    <Link to="/review-submissions" className="px-4 py-2 text-gray-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg font-medium transition-colors">
+                      Проверка заданий
+                    </Link>
+                  </>
+                )}
+                <Link to="/certificates" className="px-4 py-2 text-gray-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg font-medium transition-colors">
                   Сертификаты
                 </Link>
               </>
@@ -146,6 +156,24 @@ const Header = () => {
                   >
                     Задания
                   </Link>
+                  {(user.role === 'instructor' || user.role === 'admin') && (
+                    <>
+                      <Link
+                        to="/courses/create"
+                        className="block py-2 text-gray-700 hover:text-indigo-600 font-medium"
+                        onClick={() => setIsMenuOpen(false)}
+                      >
+                        Создать курс
+                      </Link>
+                      <Link
+                        to="/review-submissions"
+                        className="block py-2 text-gray-700 hover:text-indigo-600 font-medium"
+                        onClick={() => setIsMenuOpen(false)}
+                      >
+                        Проверка заданий
+                      </Link>
+                    </>
+                  )}
                   <Link
                     to="/certificates"
                     className="block py-2 text-gray-700 hover:text-indigo-600 font-medium"

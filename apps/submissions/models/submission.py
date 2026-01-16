@@ -81,7 +81,7 @@ class AssignmentSubmission(BaseModel):
             raise ValidationError("Для финальных статусов необходимо указать проверяющего")
 
     def save(self, *args, **kwargs) -> None:
-        if self.status == SubmissionStatus.SUBMITTED and (not self.submitted_at):
+        if self.status in (SubmissionStatus.SUBMITTED, SubmissionStatus.UNDER_REVIEW) and (not self.submitted_at):
             self.submitted_at = timezone.now()
         if self.status in (SubmissionStatus.APPROVED, SubmissionStatus.REJECTED, SubmissionStatus.NEEDS_REVISION):
             if not self.reviewed_at:
@@ -109,7 +109,7 @@ class AssignmentSubmission(BaseModel):
             raise ValidationError("Дедлайн сдачи задания истёк")
         if not self.content and (not self.file):
             raise ValidationError("Необходимо указать либо текстовый ответ, либо загрузить файл")
-        self.status = SubmissionStatus.SUBMITTED
+        self.status = SubmissionStatus.UNDER_REVIEW
         self.submitted_at = timezone.now()
         self.save()
 
@@ -118,7 +118,7 @@ class AssignmentSubmission(BaseModel):
             raise ValidationError("Пересдача недоступна для текущего статуса")
         if self.is_deadline_passed:
             raise ValidationError("Дедлайн сдачи задания истёк")
-        self.status = SubmissionStatus.SUBMITTED
+        self.status = SubmissionStatus.UNDER_REVIEW
         self.submitted_at = timezone.now()
         self.resubmission_count += 1
         self.reviewed_by = None
