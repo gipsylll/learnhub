@@ -59,7 +59,10 @@ class LessonProgressUpdateView(APIView):
         enrollment = self.enrollment_service.get_enrollment(enrollment_uuid)
         if enrollment is None:
             raise ValidationError({"detail": "Запись на курс не найдена"})
-        if enrollment.user != request.user and request.user.role not in (UserRole.ADMIN, UserRole.INSTRUCTOR):
+        if enrollment.user != request.user and getattr(request.user, "role", None) not in (
+            UserRole.ADMIN,
+            UserRole.INSTRUCTOR,
+        ):  # type: ignore[attr-defined]
             raise ValidationError({"detail": "У вас нет доступа к этой записи"})
         progress_percentage = request.data.get("progress_percentage")
         if progress_percentage is None:
@@ -109,7 +112,10 @@ class EnrollmentProgressView(APIView):
         enrollment = self.enrollment_service.get_enrollment(enrollment_uuid)
         if enrollment is None:
             raise ValidationError({"detail": "Запись на курс не найдена"})
-        if enrollment.user != request.user and request.user.role not in (UserRole.ADMIN, UserRole.INSTRUCTOR):
+        if enrollment.user != request.user and getattr(request.user, "role", None) not in (
+            UserRole.ADMIN,
+            UserRole.INSTRUCTOR,
+        ):  # type: ignore[attr-defined]
             raise ValidationError({"detail": "У вас нет доступа к этой записи"})
         progress = self.progress_service.get_enrollment_progress(enrollment)
         return Response(progress)

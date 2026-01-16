@@ -18,7 +18,8 @@ class IsReviewerOrReadOnly(BasePermission):
     def has_permission(self, request, view):
         if request.method in SAFE_METHODS:
             return True
-        return request.user.is_authenticated and request.user.role in (
+        user_role = getattr(request.user, "role", None)  # type: ignore[attr-defined]
+        return request.user.is_authenticated and user_role in (
             UserRole.INSTRUCTOR,
             UserRole.REVIEWER,
             UserRole.ADMIN,

@@ -133,7 +133,9 @@ class CourseReviewDetailView(APIView):
         if review.user != request.user:
             raise ValidationError({"detail": "Вы можете редактировать только свои отзывы"})
 
-        update_serializer = ReviewUpdateSerializer(review, data=request.data, partial=True, context={"request": request})
+        update_serializer = ReviewUpdateSerializer(
+            review, data=request.data, partial=True, context={"request": request}
+        )
         update_serializer.is_valid(raise_exception=True)
         update_serializer.save()
 

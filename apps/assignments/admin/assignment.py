@@ -13,6 +13,14 @@ class AssignmentAdminForm(ModelForm):
         fields = "__all__"
         widgets = {"due_at": AdminSplitDateTime()}
 
+    def clean_max_points(self):
+        max_points = self.cleaned_data.get("max_points")
+        if max_points is None:
+            raise ValidationError("Поле 'Максимальный балл' обязательно для заполнения")
+        if max_points <= 0:
+            raise ValidationError("max_points должен быть > 0")
+        return max_points
+
     def clean_due_at(self):
         due_at = self.cleaned_data.get("due_at")
         if due_at is not None and due_at < timezone.now():

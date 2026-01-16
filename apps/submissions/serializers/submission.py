@@ -15,16 +15,16 @@ class SubmissionSerializer(serializers.ModelSerializer[AssignmentSubmission]):
         request = self.context.get("request")
         if not request or not request.user.is_authenticated:
             return False
-        
+
         user = request.user
         from apps.submissions.services import SubmissionService
-        
+
         # Получаем курс через assignment -> lesson -> module -> course
         try:
             course = obj.assignment.lesson.module.course
         except AttributeError:
             return False
-        
+
         return SubmissionService._can_review_course(user, course)
 
     class Meta:

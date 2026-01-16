@@ -1,7 +1,6 @@
 from django.db import models
 
 from apps.core.models import BaseModel
-from apps.enrollments.models import CourseEnrollment
 
 
 class LessonProgressStatus(models.TextChoices):
@@ -12,7 +11,10 @@ class LessonProgressStatus(models.TextChoices):
 
 class LessonProgress(BaseModel):
     enrollment = models.ForeignKey(
-        CourseEnrollment, on_delete=models.CASCADE, related_name="lesson_progresses", verbose_name="Запись на курс"
+        "enrollments.CourseEnrollment",
+        on_delete=models.CASCADE,
+        related_name="lesson_progresses",
+        verbose_name="Запись на курс",
     )
     lesson = models.ForeignKey(
         "catalog.Lesson", on_delete=models.CASCADE, related_name="progresses", verbose_name="Урок"
@@ -46,4 +48,4 @@ class LessonProgress(BaseModel):
             raise ValidationError("Завершенный урок должен иметь 100% прогресса")
 
     def __str__(self) -> str:
-        return f"{self.enrollment.user.username} - {self.lesson.title} ({self.get_status_display()})"
+        return f"{self.enrollment.user.username} - {self.lesson.title} ({self.get_status_display()})"  # type: ignore[attr-defined]

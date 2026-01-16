@@ -35,7 +35,7 @@ class NotificationService:
             EnrollmentStatus.FAILED: "К сожалению, вы не прошли курс",
         }
         subject = f"Изменение статуса курса: {course.title}"
-        message = f"\nЗдравствуйте, {user.username}!\n\n{status_messages.get(new_status, f'Статус вашей записи на курс изменен на: {new_status}')}\n\nКурс: {course.title}\nСтатус: {enrollment.get_status_display()}\n"
+        message = f"\nЗдравствуйте, {user.username}!\n\n{status_messages.get(new_status, f'Статус вашей записи на курс изменен на: {new_status}')}\n\nКурс: {course.title}\nСтатус: {enrollment.get_status_display()}\n"  # type: ignore[attr-defined]
         if new_status == EnrollmentStatus.COMPLETED and enrollment.final_grade:
             message += f"Финальная оценка: {enrollment.final_grade}\n"
         try:
@@ -56,7 +56,7 @@ class NotificationService:
         if not webhook_url:
             return
         try:
-            import requests
+            import requests  # type: ignore[import-untyped]
         except ImportError:
             logger.warning("Библиотека requests не установлена. Webhook уведомления недоступны.")
             return

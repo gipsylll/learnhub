@@ -21,22 +21,27 @@ class SubmissionViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated, IsOwnerOrReadOnly]
     service = SubmissionService()
 
-    def get_queryset(self):
+    def get_queryset(self):  # type: ignore[override]
         user = self.request.user
         queryset = None
-        
-        if user.role == UserRole.ADMIN:
+
+        user_role = getattr(user, "role", None)  # type: ignore[attr-defined]
+        if user_role == UserRole.ADMIN:
             queryset = AssignmentSubmission.objects.all()
 
-        elif user.role == UserRole.REVIEWER:
+        elif user_role == UserRole.REVIEWER:
             # Глобальные ревьюеры видят все submissions
             queryset = AssignmentSubmission.objects.all()
 
-        elif user.role == UserRole.INSTRUCTOR:
+        elif user_role == UserRole.INSTRUCTOR:
             # Инструкторы видят submissions своих курсов и курсов, где они ревьюеры
 
             # Получаем курсы, где пользователь инструктор
-            instructor_courses = user.instructed_courses.all()
+            instructor_courses = getattr(user, "instructed_courses", None)  # type: ignore[attr-defined]
+            if instructor_courses:
+                instructor_courses = instructor_courses.all()
+            else:
+                instructor_courses = Course.objects.none()
 
             # Получаем курсы, где пользователь ревьюер
             reviewer_courses = Course.objects.filter(reviewers__reviewer=user)
@@ -55,27 +60,27 @@ class SubmissionViewSet(viewsets.ModelViewSet):
         else:
             # Студенты видят все свои submissions (черновики и отправленные)
             queryset = AssignmentSubmission.objects.filter(user=user)
-        
+
         # Фильтрация по assignment из query параметров
-        assignment_id = self.request.query_params.get('assignment')
+        assignment_id = getattr(self.request, "query_params", {}).get("assignment")  # type: ignore[attr-defined]
         if assignment_id:
             try:
                 queryset = queryset.filter(assignment_id=assignment_id)
             except (ValueError, TypeError):
                 # Если assignment_id невалидный, игнорируем фильтр
                 pass
-        
+
         # Применяем сортировку
         if not queryset.query.order_by:
             queryset = queryset.order_by("-submitted_at", "-created_at")
-        
+
         return queryset
 
-    def get_serializer_class(self):
+    def get_serializer_class(self):  # type: ignore[override]
         if self.action in ("create", "update", "partial_update"):
             return SubmissionCreateUpdateSerializer
         return SubmissionSerializer
-    
+
     def get_serializer_context(self):
         context = super().get_serializer_context()
         context["request"] = self.request
@@ -154,24 +159,26 @@ class SubmissionReviewView(viewsets.GenericViewSet):
     permission_classes = [IsAuthenticated, IsReviewerOrReadOnly]
     service = SubmissionService()
 
-    def get_queryset(self):
+    def get_queryset(self):  # type: ignore[override]
         user = self.request.user
         base_queryset = AssignmentSubmission.objects.filter(
             status__in=(SubmissionStatus.SUBMITTED, SubmissionStatus.UNDER_REVIEW)
         )
 
-        if user.role == UserRole.ADMIN:
+        user_role = getattr(user, "role", None)  # type: ignore[attr-defined]
+        if user_role == UserRole.ADMIN:
             return base_queryset
 
-        if user.role == UserRole.REVIEWER:
+        if user_role == UserRole.REVIEWER:
             # Глобальные ревьюеры видят все submissions
             return base_queryset
 
-        if user.role == UserRole.INSTRUCTOR:
+        if user_role == UserRole.INSTRUCTOR:
             # Инструкторы видят submissions своих курсов и курсов, где они ревьюеры
 
             # Получаем курсы, где пользователь инструктор
-            instructor_courses = user.instructed_courses.all()
+            instructed_courses_attr = getattr(user, "instructed_courses", None)  # type: ignore[attr-defined]
+            instructor_courses = instructed_courses_attr.all() if instructed_courses_attr else Course.objects.none()
 
             # Получаем курсы, где пользователь ревьюер
             reviewer_courses = Course.objects.filter(reviewers__reviewer=user)

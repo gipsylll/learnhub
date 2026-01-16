@@ -26,42 +26,13 @@ dependencies = [
     "reportlab>=4.0.0",
     "fonttools>=4.61.1",
 ]
-
-[tool.pyright]
-venvPath = "."
-venv = ".venv"
-pythonVersion = "3.13"
-pythonPlatform = "Linux"
-reportUnknownMemberType = false
-exclude = ["**/.venv", "**/__pycache__", "**/tests/**", "**/*_test.py", "**/test_*.py", "test*.py"]
-
-[tool.ty.src]
-exclude = ["hharon/pkg", "hharon_api"]
-
-[tool.mypy]
-exclude = [ ".*_test.py", ".*test.*\\.py", ".*/tests/.*"]
-plugins = "pydantic.mypy"
-
-[tool.ruff]
-exclude = [".venv", "**/tests/**", "**/*_test.py", "**/test_*.py", "test*.py",  "scripts/"]
-line-length = 120
-indent-width = 4
-target-version = "py313"
-fix = true
-
-[tool.coverage.run]
-omit = ["hharon/pkg", "hharon_api"]
-
-[tool.coverage.report]
-omit = ["hharon/pkg", "hharon"]
-
 [tool.ruff.format]
 preview = true
 
 [tool.ruff.lint]
 select = ["ALL"]
 fixable = ["ALL"]
-ignore = ["ANN", "D", "EM101", "RUF001", "BLE001", "SIM103", "ASYNC109", "TRY003", "PLW0602", "TC001", "ISC003", "COM812", "T201", "PLR2004", "PLR1722", "E501", "S101", "PLC0415", "TRY300"]
+ignore = ["ANN", "D", "EM101", "RUF001", "BLE001", "SIM103", "ASYNC109", "TRY003", "PLW0602", "TC001", "ISC003", "COM812", "T201", "PLR2004", "RUF012"]
 unfixable = []
 
 [tool.ruff.lint.per-file-ignores]
@@ -69,8 +40,10 @@ unfixable = []
 "**/{tests,docs,tools}/*" = ["E402"]
 "tests/**/*" = ["S101"]
 "*_test.py" = ["ANN", "S", "S101", "TRY", "PGH003", "FBT", "PT012", "N801", "ARG002", "SLF001", "PLR", "SIM"]
-"scripts/*" = ["T201", "ASYNC", "A004", "A001", "TRY003", "SLF001"]
+"scripts/*" = ["ASYNC", "A004", "A001", "TRY003", "SLF001"]
 "alembic/*" = ["INP001"]
+"**/migrations/**/*.py" = ["RUF012"]
+"**/forms/**/*.py" = ["RUF012"]
 
 [tool.ruff.lint.flake8-bandit]
 check-typed-exception = true
@@ -93,6 +66,44 @@ runtime-evaluated-base-classes = [
     "pydantic.BaseModel",
     "pydantic_settings.BaseSettings",
 ]
+
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["apps"]
+
+[tool.setuptools.package-data]
+"*" = ["*.json", "*.txt", "*.md"]
+
+[tool.uv]
+package = true
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+pythonVersion = "3.13"
+pythonPlatform = "Linux"
+reportUnknownMemberType = false
+exclude = ["**/.venv", "**/__pycache__", "hharon/pkg", "hharon_api", "alembic", "tests", "hharon/hharon/tests"]
+
+[tool.ty.src]
+exclude = ["hharon/pkg", "hharon_api"]
+
+[tool.mypy]
+exclude = ["hharon/pkg", ".*_test.py", "hharon_api"]
+plugins = "pydantic.mypy"
+[[tool.mypy.overrides]]
+module = "apps.catalog.schemas.*"
+disable_error_code = ["prop-decorator"]
+
+[tool.ruff]
+exclude = [".venv", "hharon/pkg", "hharon_api"]
+line-length = 120
+indent-width = 4
+target-version = "py313"
+fix = true
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "apps.settings"

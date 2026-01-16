@@ -16,6 +16,7 @@ import Profile from './pages/Profile';
 import Submissions from './pages/Submissions';
 import SubmissionDetail from './pages/SubmissionDetail';
 import SubmitAssignment from './pages/SubmitAssignment';
+import LessonAssignments from './pages/LessonAssignments';
 import Certificates from './pages/Certificates';
 
 function App() {
@@ -37,6 +38,7 @@ function App() {
               <Route path="/courses" element={<Courses />} />
               <Route path="/courses/:id" element={<CourseDetail />} />
               <Route path="/courses/:courseId/lessons/:lessonId" element={<Lesson />} />
+              <Route path="/courses/:courseId/lessons/:lessonId/assignments" element={<LessonAssignments />} />
               <Route path="/my-courses" element={<MyCourses />} />
               <Route path="/my-courses/:id" element={<EnrolledCourse />} />
               <Route path="/submissions" element={<Submissions />} />

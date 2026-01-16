@@ -5,7 +5,7 @@ from rest_framework import serializers
 from apps.accounts.serializers import UserSerializer
 from apps.catalog.models import Course, CoursePrerequisite
 from apps.catalog.serializers.module import ModuleSerializer
-
+from apps.catalog.models import CourseReview
 
 class CoursePrerequisiteSerializer(serializers.ModelSerializer[CoursePrerequisite]):
     required_course_title = serializers.CharField(source="required_course.title", read_only=True)
@@ -72,6 +72,11 @@ class CourseCreateUpdateSerializer(serializers.ModelSerializer[Course]):
 
 
 def serialize_course_detail(course: Any) -> dict[str, Any]:
+    reviews = CourseReview.objects.filter(course=course)
+    reviews_count = reviews.count()
+    rating = None
+    if reviews_count > 0:
+        rating = round(sum(r.rating for r in reviews) / reviews_count, 1)
     modules_data = []
     for module in course.modules.all():
         lessons_data = [
@@ -122,6 +127,8 @@ def serialize_course_detail(course: Any) -> dict[str, Any]:
         "tags": course.tags,
         "modules": modules_data,
         "prerequisites": prerequisites_data,
+        "rating": rating,
+        "reviews_count": reviews_count,
         "created_at": course.created_at,
         "updated_at": course.updated_at,
     }

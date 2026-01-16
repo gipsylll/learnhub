@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { BookOpen, Clock, User, Star, Play, CheckCircle, Lock, ChevronRight, MessageSquare, Send, Trash2, Edit2 } from 'lucide-react';
+import { BookOpen, Clock, User, Star, Play, CheckCircle, Lock, ChevronRight, MessageSquare, Send, Trash2, Edit2, ChevronLeft } from 'lucide-react';
 import { courseService, enrollmentService, reviewService } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -139,9 +139,16 @@ const CourseDetail = () => {
     }
   };
 
-  const averageRating = reviews.length > 0
+  // Используем рейтинг из API, если он есть, иначе рассчитываем из отзывов
+  const averageRating = course?.rating 
+    ? parseFloat(course.rating).toFixed(1)
+    : reviews.length > 0
     ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)
     : '0.0';
+  
+  const reviewsCount = course?.reviews_count !== undefined 
+    ? course.reviews_count 
+    : reviews.length;
 
   if (loading) {
     return (
@@ -162,6 +169,14 @@ const CourseDetail = () => {
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <Link
+          to="/courses"
+          className="inline-flex items-center text-gray-600 hover:text-indigo-600 mb-4"
+        >
+          <ChevronLeft className="h-5 w-5 mr-1" />
+          Назад к курсам
+        </Link>
+        
         <div className="bg-white rounded-lg shadow-sm p-8 mb-8">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2">
@@ -179,8 +194,8 @@ const CourseDetail = () => {
                 </div>
                 <div className="flex items-center text-yellow-500">
                   <Star className="h-5 w-5 fill-current" />
-                  <span className="ml-1 text-gray-600">{averageRating}</span>
-                  <span className="ml-2 text-gray-500">({reviews.length} отзывов)</span>
+                  <span className="ml-1 text-gray-600">{averageRating || '—'}</span>
+                  <span className="ml-2 text-gray-500">({reviewsCount} {reviewsCount === 1 ? 'отзыв' : reviewsCount < 5 && reviewsCount > 1 ? 'отзыва' : 'отзывов'})</span>
                 </div>
               </div>
 
@@ -297,7 +312,7 @@ const CourseDetail = () => {
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-2xl font-bold text-gray-900 flex items-center">
               <MessageSquare className="h-6 w-6 mr-2" />
-              Отзывы ({reviews.length})
+              Отзывы ({reviewsCount})
             </h2>
             {user && !userReview && (
               <button

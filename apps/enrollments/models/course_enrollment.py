@@ -45,4 +45,4 @@ class CourseEnrollment(BaseModel):
             raise ValidationError("Для завершенного курса должна быть указана финальная оценка")
 
     def __str__(self) -> str:
-        return f"{self.user.username} - {self.course.title} ({self.get_status_display()})"
+        return f"{self.user.username} - {self.course.title} ({self.get_status_display()})"  # type: ignore[attr-defined]

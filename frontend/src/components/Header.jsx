@@ -72,7 +72,7 @@ const Header = () => {
                 >
                   <User className="h-5 w-5" />
                   <span className="hidden md:block">
-                    {user.profile?.display_name || user.username}
+                    {user.profile?.display_name || user.profile?.username || user.username || 'Пользователь'}
                   </span>
                 </Link>
                 <button

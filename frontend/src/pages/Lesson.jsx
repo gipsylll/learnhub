@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { Play, CheckCircle, Clock, ChevronLeft, ChevronRight, FileText, Upload } from 'lucide-react';
-import { courseService, enrollmentService, assignmentService, lessonService, progressService } from '../services/api';
+import { Play, CheckCircle, Clock, ChevronLeft, ChevronRight, BookOpen } from 'lucide-react';
+import { courseService, enrollmentService, assignmentService, lessonService, progressService, submissionService } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 
 const Lesson = () => {
@@ -12,7 +12,10 @@ const Lesson = () => {
   const [course, setCourse] = useState(null);
   const [enrollment, setEnrollment] = useState(null);
   const [progress, setProgress] = useState(null);
-  const [assignments, setAssignments] = useState([]);
+  const [lessonProgress, setLessonProgress] = useState(null);
+  const [assignmentsCount, setAssignmentsCount] = useState(0);
+  const [requiredAssignments, setRequiredAssignments] = useState([]);
+  const [assignmentsSubmissions, setAssignmentsSubmissions] = useState({});
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
 
@@ -56,13 +59,42 @@ const Lesson = () => {
           }
         }
 
-        // Загружаем задания для урока
+        // Загружаем задания для урока и проверяем обязательные
         try {
           const assignmentsResponse = await assignmentService.getAssignments({ lesson: lessonId });
-          setAssignments(assignmentsResponse.data.results || assignmentsResponse.data || []);
+          const assignmentsData = assignmentsResponse.data.results || assignmentsResponse.data || [];
+          setAssignmentsCount(assignmentsData.length);
+          
+          // Фильтруем обязательные задания
+          const required = assignmentsData.filter(a => a.is_required);
+          setRequiredAssignments(required);
+          
+          // Загружаем submissions для обязательных заданий
+          if (user && required.length > 0) {
+            const submissionsData = {};
+            for (const assignment of required) {
+              try {
+                const submissionsResponse = await submissionService.getSubmissions({
+                  assignment: assignment.id,
+                });
+                const userSubmission = submissionsResponse.data.results?.find(
+                  (s) => s.user === user.id || s.user?.id === user.id
+                ) || submissionsResponse.data.find(
+                  (s) => s.user === user.id || s.user?.id === user.id
+                );
+                if (userSubmission) {
+                  submissionsData[assignment.id] = userSubmission;
+                }
+              } catch (error) {
+                console.error(`Ошибка загрузки submission для задания ${assignment.id}:`, error);
+              }
+            }
+            setAssignmentsSubmissions(submissionsData);
+          }
         } catch (error) {
           console.error('Ошибка загрузки заданий:', error);
-          setAssignments([]);
+          setAssignmentsCount(0);
+          setRequiredAssignments([]);
         }
       } catch (error) {
         console.error('Ошибка загрузки данных:', error);
@@ -73,21 +105,54 @@ const Lesson = () => {
     fetchData();
   }, [courseId, lessonId, user]);
 
-  const handleProgressUpdate = async (percentage) => {
+  const handleProgressUpdate = async () => {
     if (!enrollment) {
       alert('Вы не записаны на этот курс');
       return;
     }
 
+    // Определяем новый процент: если урок завершен (100%), то устанавливаем 0%, иначе 100%
+    // Если lessonProgress еще не загружен, предполагаем что урок не завершен
+    const isCompleted = lessonProgress && (lessonProgress.progress_percentage === 100 || lessonProgress.status === 'completed');
+    
+    // Если пытаемся завершить урок, проверяем обязательные задания
+    if (!isCompleted && requiredAssignments.length > 0) {
+      // Проверяем, что все обязательные задания выполнены (отправлены, не draft)
+      const incompleteAssignments = requiredAssignments.filter(assignment => {
+        const submission = assignmentsSubmissions[assignment.id];
+        // Задание не выполнено, если:
+        // 1. Нет submission
+        // 2. Submission в статусе draft
+        return !submission || submission.status === 'draft';
+      });
+      
+      if (incompleteAssignments.length > 0) {
+        const incompleteTitles = incompleteAssignments.map(a => a.title).join(', ');
+        alert(`Нельзя завершить урок, пока не выполнены все обязательные задания:\n${incompleteTitles}\n\nПожалуйста, отправьте ответы на задания и повторите попытку.`);
+        return;
+      }
+    }
+    
+    const newPercentage = isCompleted ? 0 : 100;
+
     setUpdating(true);
     try {
-      await progressService.updateProgress(enrollment.id, lessonId, {
-        progress_percentage: percentage,
+      const response = await progressService.updateProgress(enrollment.id, lessonId, {
+        progress_percentage: newPercentage,
       });
+      
+      // Сохраняем прогресс урока
+      setLessonProgress(response.data);
+      
       // Обновляем прогресс курса
       const progressResponse = await progressService.getProgress(enrollment.id);
       setProgress(progressResponse.data);
-      alert('Урок отмечен как завершенный!');
+      
+      if (isCompleted) {
+        alert('Завершение урока отменено');
+      } else {
+        alert('Урок отмечен как завершенный!');
+      }
     } catch (error) {
       console.error('Ошибка обновления прогресса:', error);
       alert(error.response?.data?.detail || 'Ошибка обновления прогресса');
@@ -95,6 +160,12 @@ const Lesson = () => {
       setUpdating(false);
     }
   };
+
+  // Обновляем прогресс урока после обновления
+  useEffect(() => {
+    // Прогресс урока обновляется после handleProgressUpdate
+    // При первой загрузке проверяем через общий прогресс или сохраняем после первого обновления
+  }, [enrollment, lessonId]);
 
   const getCurrentModule = () => {
     if (!course?.modules) return null;
@@ -145,6 +216,7 @@ const Lesson = () => {
     return null;
   };
 
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -169,13 +241,22 @@ const Lesson = () => {
       <div className="bg-white border-b sticky top-16 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between">
-            <Link
-              to={`/courses/${courseId}`}
-              className="flex items-center text-gray-600 hover:text-indigo-600"
-            >
-              <ChevronLeft className="h-5 w-5 mr-1" />
-              Назад к курсу
-            </Link>
+            <div className="flex items-center space-x-4">
+              <Link
+                to="/courses"
+                className="flex items-center text-gray-600 hover:text-indigo-600"
+              >
+                <ChevronLeft className="h-5 w-5 mr-1" />
+                Назад к курсам
+              </Link>
+              <Link
+                to={`/courses/${courseId}`}
+                className="flex items-center text-gray-600 hover:text-indigo-600"
+              >
+                <ChevronLeft className="h-5 w-5 mr-1" />
+                Назад к курсу
+              </Link>
+            </div>
             <div className="flex items-center space-x-4">
               {prevLesson && (
                 <Link
@@ -202,7 +283,8 @@ const Lesson = () => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-3 space-y-8">
+            {/* Секция урока */}
             <div className="bg-white rounded-lg shadow-sm p-8">
               <h1 className="text-3xl font-bold text-gray-900 mb-4">{lesson.title}</h1>
               
@@ -228,62 +310,47 @@ const Lesson = () => {
                 />
               </div>
 
-              {/* Задания для урока */}
-              {assignments.length > 0 && (
-                <div className="mt-8 pt-8 border-t">
-                  <h2 className="text-xl font-semibold text-gray-900 mb-4">Задания</h2>
-                  <div className="space-y-4">
-                    {assignments.map((assignment) => (
-                      <div
-                        key={assignment.id}
-                        className="p-4 bg-gray-50 rounded-lg border border-gray-200"
-                      >
-                        <div className="flex items-start justify-between mb-2">
-                          <div className="flex-1">
-                            <h3 className="font-semibold text-gray-900">{assignment.title}</h3>
-                            {assignment.description && (
-                              <p className="text-sm text-gray-600 mt-1">{assignment.description}</p>
-                            )}
-                            <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
-                              {assignment.due_at && (
-                                <span className="flex items-center">
-                                  <Clock className="h-4 w-4 mr-1" />
-                                  Дедлайн: {new Date(assignment.due_at).toLocaleString('ru-RU')}
-                                </span>
-                              )}
-                              <span>Макс. баллов: {assignment.max_points}</span>
-                              {assignment.is_required && (
-                                <span className="text-indigo-600 font-medium">Обязательное</span>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                        <Link
-                          to={`/assignments/${assignment.id}/submit`}
-                          className="inline-flex items-center mt-3 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
-                        >
-                          <Upload className="h-4 w-4 mr-2" />
-                          Отправить задание
-                        </Link>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
               {enrollment && (
                 <div className="mt-8 pt-8 border-t">
-                  <button
-                    onClick={() => handleProgressUpdate(100)}
-                    disabled={updating}
-                    className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors font-medium flex items-center disabled:bg-gray-400"
-                  >
-                    <CheckCircle className="h-5 w-5 mr-2" />
-                    {updating ? 'Сохранение...' : 'Отметить как завершенный'}
-                  </button>
+                  {lessonProgress?.progress_percentage === 100 || lessonProgress?.status === 'completed' ? (
+                    <button
+                      onClick={handleProgressUpdate}
+                      disabled={updating}
+                      className="bg-gray-600 text-white px-6 py-3 rounded-lg hover:bg-gray-700 transition-colors font-medium flex items-center disabled:bg-gray-400"
+                    >
+                      <CheckCircle className="h-5 w-5 mr-2" />
+                      {updating ? 'Сохранение...' : 'Отменить завершение'}
+                    </button>
+                  ) : (
+                    <button
+                      onClick={handleProgressUpdate}
+                      disabled={updating}
+                      className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors font-medium flex items-center disabled:bg-gray-400"
+                    >
+                      <CheckCircle className="h-5 w-5 mr-2" />
+                      {updating ? 'Сохранение...' : 'Отметить как завершенный'}
+                    </button>
+                  )}
                 </div>
               )}
             </div>
+
+            {/* Секция заданий */}
+            {assignmentsCount > 0 && (
+              <div className="bg-white rounded-lg shadow-sm p-8">
+                <h2 className="text-2xl font-semibold text-gray-900 mb-4">Задания</h2>
+                <p className="text-gray-600 mb-4">
+                  Для этого урока доступно {assignmentsCount} {assignmentsCount === 1 ? 'задание' : assignmentsCount < 5 ? 'задания' : 'заданий'}
+                </p>
+                <Link
+                  to={`/courses/${courseId}/lessons/${lessonId}/assignments`}
+                  className="inline-flex items-center px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium"
+                >
+                  <BookOpen className="h-5 w-5 mr-2" />
+                  Перейти к заданиям
+                </Link>
+              </div>
+            )}
           </div>
 
           <div className="lg:col-span-1">

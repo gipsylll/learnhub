@@ -21,7 +21,13 @@ class ProgressService:
             raise ValueError("Процент выполнения должен быть от 0 до 100")
         progress = LessonProgress.objects.filter(enrollment=enrollment, lesson_id=lesson_id).first()
         if progress is None:
-            raise ValueError("Прогресс по уроку не найден")
+            # Создаем прогресс автоматически, если его нет
+            progress = LessonProgress.objects.create(
+                enrollment=enrollment,
+                lesson_id=lesson_id,
+                progress_percentage=0,
+                status=LessonProgressStatus.NOT_STARTED,
+            )
         old_status = progress.status
         progress.progress_percentage = progress_percentage
         if status:

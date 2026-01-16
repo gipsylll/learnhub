@@ -128,4 +128,4 @@ class AssignmentSubmission(BaseModel):
         self.save()
 
     def __str__(self) -> str:
-        return f"{self.user.username} - {self.assignment.title} ({self.get_status_display()})"
+        return f"{self.user.username} - {self.assignment.title} ({self.get_status_display()})"  # type: ignore[attr-defined]

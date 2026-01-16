@@ -39,10 +39,7 @@ const SubmissionDetail = () => {
         const response = await submissionService.getSubmission(id);
         setSubmission(response.data);
         setEditContent(response.data.content || '');
-        // Если статус черновик, сразу включаем режим редактирования
-        if (response.data.status === 'draft') {
-          setEditing(true);
-        }
+        // Не включаем автоматически режим редактирования для черновиков
         if (response.data.assignment) {
           const assignmentResponse = await assignmentService.getAssignment(
             response.data.assignment
@@ -293,6 +290,23 @@ const SubmissionDetail = () => {
                     </a>
                   </div>
                 )}
+                {isOwner && submission.status === 'draft' && !editing && (
+                  <div className="mt-4">
+                    <button
+                      onClick={handleSubmit}
+                      disabled={submitting || (!submission.content && !submission.file)}
+                      className="flex items-center justify-center w-full px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
+                    >
+                      <Upload className="h-5 w-5 mr-2" />
+                      {submitting ? 'Отправка...' : 'Отправить задание на проверку'}
+                    </button>
+                    {(!submission.content && !submission.file) && (
+                      <p className="mt-2 text-sm text-gray-500 text-center">
+                        Для отправки необходимо указать текстовый ответ или загрузить файл
+                      </p>
+                    )}
+                  </div>
+                )}
               </>
             )}
           </div>
@@ -315,57 +329,47 @@ const SubmissionDetail = () => {
             </div>
           )}
 
-          {isOwner && submission.status === 'draft' && (
+          {isOwner && submission.status === 'draft' && editing && (
             <div className="flex flex-wrap gap-3 mt-6 pt-6 border-t border-gray-200">
-              {editing ? (
-                <>
-                  <button
-                    onClick={() => handleSave(false)}
-                    disabled={saving || submitting}
-                    className="flex items-center justify-center px-6 py-2.5 bg-gray-600 text-white rounded-lg hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
-                  >
-                    <Save className="h-4 w-4 mr-2" />
-                    {saving ? 'Сохранение...' : 'Сохранить черновик'}
-                  </button>
-                  <button
-                    onClick={() => {
-                      setEditing(false);
-                      setEditContent(submission.content || '');
-                      setEditFile(null);
-                    }}
-                    disabled={saving || submitting}
-                    className="flex items-center justify-center px-6 py-2.5 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
-                  >
-                    Отмена
-                  </button>
-                  <button
-                    onClick={handleSubmit}
-                    disabled={saving || submitting}
-                    className="flex items-center justify-center px-6 py-2.5 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium ml-auto"
-                  >
-                    <Upload className="h-4 w-4 mr-2" />
-                    {submitting ? 'Отправка...' : 'Отправить на проверку'}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button
-                    onClick={() => setEditing(true)}
-                    className="flex items-center justify-center px-6 py-2.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium"
-                  >
-                    <Edit className="h-4 w-4 mr-2" />
-                    Редактировать
-                  </button>
-                  <button
-                    onClick={handleSubmit}
-                    disabled={submitting}
-                    className="flex items-center justify-center px-6 py-2.5 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium ml-auto"
-                  >
-                    <Upload className="h-4 w-4 mr-2" />
-                    {submitting ? 'Отправка...' : 'Отправить на проверку'}
-                  </button>
-                </>
-              )}
+              <button
+                onClick={() => handleSave(false)}
+                disabled={saving || submitting}
+                className="flex items-center justify-center px-6 py-2.5 bg-gray-600 text-white rounded-lg hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
+              >
+                <Save className="h-4 w-4 mr-2" />
+                {saving ? 'Сохранение...' : 'Сохранить черновик'}
+              </button>
+              <button
+                onClick={() => {
+                  setEditing(false);
+                  setEditContent(submission.content || '');
+                  setEditFile(null);
+                }}
+                disabled={saving || submitting}
+                className="flex items-center justify-center px-6 py-2.5 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
+              >
+                Отмена
+              </button>
+              <button
+                onClick={handleSubmit}
+                disabled={saving || submitting}
+                className="flex items-center justify-center px-6 py-2.5 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium ml-auto"
+              >
+                <Upload className="h-4 w-4 mr-2" />
+                {submitting ? 'Отправка...' : 'Отправить на проверку'}
+              </button>
+            </div>
+          )}
+
+          {isOwner && submission.status === 'draft' && !editing && (
+            <div className="flex gap-3 mt-6 pt-6 border-t border-gray-200">
+              <button
+                onClick={() => setEditing(true)}
+                className="flex items-center justify-center px-6 py-2.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium"
+              >
+                <Edit className="h-4 w-4 mr-2" />
+                Редактировать
+              </button>
             </div>
           )}
 

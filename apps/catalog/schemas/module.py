@@ -1,7 +1,11 @@
 from datetime import datetime
+from typing import TYPE_CHECKING
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
+
+if TYPE_CHECKING:
+    from apps.catalog.schemas.lesson import LessonDetailOutput
 
 
 class ModuleCreateInput(BaseModel):
@@ -66,7 +70,7 @@ class ModuleDetailOutput(BaseModel):
     created_at: datetime
     updated_at: datetime
 
-    @computed_field
-    @property
+    @computed_field  # type: ignore[prop-decorator]
+    @property  # type: ignore[misc]
     def lessons_count(self) -> int:
         return len(self.lessons)

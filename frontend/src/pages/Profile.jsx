@@ -31,6 +31,13 @@ const Profile = () => {
         const response = await authService.getProfile();
         const userData = response.data.user;
         setProfile(userData);
+        
+        // Обновляем контекст пользователя, чтобы имя в хедере обновилось
+        if (setUser) {
+          setUser(userData);
+          localStorage.setItem('user', JSON.stringify(userData));
+        }
+        
         setFormData({
           display_name: userData.profile?.display_name || '',
           bio: userData.profile?.bio || '',
@@ -131,7 +138,7 @@ const Profile = () => {
               </div>
               <div>
                 <h1 className="text-3xl font-bold text-gray-900">
-                  {profileData?.display_name || userData?.username || user?.username}
+                  {profileData?.display_name || profile?.username || userData?.username || user?.username || 'Пользователь'}
                 </h1>
                 <p className="text-gray-600">{userData?.email || user?.email}</p>
               </div>

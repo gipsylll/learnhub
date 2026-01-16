@@ -4,7 +4,7 @@ from apps.submissions.models import AssignmentSubmission
 
 
 @admin.register(AssignmentSubmission)
-class AssignmentSubmissionAdmin(admin.ModelAdmin):
+class AssignmentSubmissionAdmin(admin.ModelAdmin):  # type: ignore[type-arg]
     list_display = ("id", "assignment", "user", "status", "score", "submitted_at", "reviewed_by")
     list_filter = ("status", "assignment", "reviewed_by")
     search_fields = ("user__username", "assignment__title", "certificate_number")

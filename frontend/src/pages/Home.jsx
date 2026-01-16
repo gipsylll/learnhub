@@ -141,7 +141,9 @@ const Home = () => {
                         </span>
                         <div className="flex items-center text-yellow-500">
                           <Star className="h-4 w-4 fill-current" />
-                          <span className="ml-1 text-sm text-gray-600">4.8</span>
+                          <span className="ml-1 text-sm text-gray-600">
+                            {course.rating ? course.rating.toFixed(1) : '—'}
+                          </span>
                         </div>
                       </div>
                       <h3 className="text-xl font-bold text-gray-900 mb-2">{course.title}</h3>

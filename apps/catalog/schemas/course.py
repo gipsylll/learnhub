@@ -121,10 +121,20 @@ class CourseListOutput(BaseModel):
     level: CourseLevel
     tags: list[str]
     modules_count: int = 0
+    rating: float | None = None
+    reviews_count: int = 0
     created_at: datetime
 
     @classmethod
     def from_model(cls, course: Course) -> "CourseListOutput":
+        from apps.catalog.models import CourseReview
+
+        reviews = CourseReview.objects.filter(course=course)
+        reviews_count = reviews.count()
+        rating = None
+        if reviews_count > 0:
+            rating = round(sum(r.rating for r in reviews) / reviews_count, 1)
+
         return cls(
             id=course.id,
             title=course.title,
@@ -135,6 +145,8 @@ class CourseListOutput(BaseModel):
             level=CourseLevel(course.level),
             tags=course.tags,
             modules_count=course.modules.count(),
+            rating=rating,
+            reviews_count=reviews_count,
             created_at=course.created_at,
         )
 
