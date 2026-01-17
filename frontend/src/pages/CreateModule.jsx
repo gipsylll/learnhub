@@ -42,7 +42,8 @@ const CreateModule = () => {
 
     try {
       const response = await moduleService.createModule(courseId, formData);
-      navigate(`/courses/${courseId}`);
+      // Редирект на страницу управления курсами после успешного создания модуля
+      navigate('/teacher/dashboard');
     } catch (err) {
       setError(err.response?.data?.detail || err.response?.data?.message || 'Ошибка при создании модуля');
     } finally {

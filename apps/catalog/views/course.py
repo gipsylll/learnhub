@@ -187,7 +187,8 @@ class CourseCreateView(APIView):
         if request.user.role not in (UserRole.INSTRUCTOR, UserRole.ADMIN):
             raise ValidationError({"detail": "Только инструкторы и администраторы могут создавать курсы"})
         input_data = validate_pydantic_request(CourseCreateInput, request.data)
-        instructor = request.user if request.user.role == UserRole.INSTRUCTOR else None
+        # Устанавливаем текущего пользователя как инструктора (для инструкторов и админов)
+        instructor = request.user
         try:
             course = self.course_service.create_course(input_data, instructor)
         except DjangoValidationError as e:

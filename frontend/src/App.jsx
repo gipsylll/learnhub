@@ -21,6 +21,8 @@ import ReviewSubmissions from './pages/ReviewSubmissions';
 import Certificates from './pages/Certificates';
 import CreateCourse from './pages/CreateCourse';
 import CreateModule from './pages/CreateModule';
+import CreateLesson from './pages/CreateLesson';
+import TeacherDashboard from './pages/TeacherDashboard';
 
 function App() {
   useEffect(() => {
@@ -38,10 +40,12 @@ function App() {
           <main className="flex-grow">
             <Routes>
               <Route path="/" element={<Home />} />
+              <Route path="/teacher/dashboard" element={<TeacherDashboard />} />
               <Route path="/courses" element={<Courses />} />
               <Route path="/courses/create" element={<CreateCourse />} />
               <Route path="/courses/:courseId" element={<CourseDetail />} />
               <Route path="/courses/:courseId/modules/create" element={<CreateModule />} />
+              <Route path="/courses/:courseId/modules/:moduleId/lessons/create" element={<CreateLesson />} />
               <Route path="/courses/:courseId/lessons/:lessonId" element={<Lesson />} />
               <Route path="/courses/:courseId/lessons/:lessonId/assignments" element={<LessonAssignments />} />
               <Route path="/my-courses" element={<MyCourses />} />

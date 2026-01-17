@@ -6,7 +6,7 @@ import { courseService, enrollmentService, reviewService } from '../services/api
 import { useAuth } from '../contexts/AuthContext';
 
 const CourseDetail = () => {
-  const { id: courseId } = useParams();
+  const { courseId } = useParams();
   const id = courseId;
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -20,9 +20,12 @@ const CourseDetail = () => {
   const [reviewForm, setReviewForm] = useState({ rating: 5, comment: '' });
   const [submittingReview, setSubmittingReview] = useState(false);
   const [userReview, setUserReview] = useState(null);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     const fetchCourse = async () => {
+      setError(null);
+      setLoading(true);
       try {
         const response = await courseService.getCourse(id);
         setCourse(response.data);
@@ -40,6 +43,15 @@ const CourseDetail = () => {
         }
       } catch (error) {
         console.error('Ошибка загрузки курса:', error);
+        let errorMessage = 'Курс не найден';
+        if (error.response?.data?.detail) {
+          errorMessage = error.response.data.detail;
+        } else if (error.response?.status === 404) {
+          errorMessage = 'Курс не найден';
+        } else if (error.message) {
+          errorMessage = error.message;
+        }
+        setError(errorMessage);
       } finally {
         setLoading(false);
       }
@@ -160,10 +172,19 @@ const CourseDetail = () => {
     );
   }
 
-  if (!course) {
+  if (error || !course) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <p className="text-gray-600">Курс не найден</p>
+        <div className="text-center">
+          <p className="text-gray-600 mb-4">{error || 'Курс не найден'}</p>
+          <Link
+            to="/courses"
+            className="inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
+          >
+            <ChevronLeft className="h-5 w-5 mr-1" />
+            Вернуться к курсам
+          </Link>
+        </div>
       </div>
     );
   }

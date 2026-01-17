@@ -42,8 +42,8 @@ const Header = () => {
                 </Link>
                 {(user.role === 'instructor' || user.role === 'admin') && (
                   <>
-                    <Link to="/courses/create" className="px-4 py-2 text-gray-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg font-medium transition-colors">
-                      Создать курс
+                    <Link to="/teacher/dashboard" className="px-4 py-2 text-gray-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg font-medium transition-colors">
+                      Управление курсами
                     </Link>
                     <Link to="/review-submissions" className="px-4 py-2 text-gray-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg font-medium transition-colors">
                       Проверка заданий
@@ -159,11 +159,11 @@ const Header = () => {
                   {(user.role === 'instructor' || user.role === 'admin') && (
                     <>
                       <Link
-                        to="/courses/create"
+                        to="/teacher/dashboard"
                         className="block py-2 text-gray-700 hover:text-indigo-600 font-medium"
                         onClick={() => setIsMenuOpen(false)}
                       >
-                        Создать курс
+                        Управление курсами
                       </Link>
                       <Link
                         to="/review-submissions"

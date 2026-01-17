@@ -25,7 +25,9 @@ const CreateCourse = () => {
 
     try {
       const response = await courseService.createCourse(formData);
-      navigate(`/courses/${response.data.id}`);
+      // Редирект на страницу управления курсами после успешного создания
+      // Используем window.location для полной перезагрузки, чтобы обновить список
+      window.location.href = '/teacher/dashboard';
     } catch (err) {
       let errorMessage = 'Ошибка при создании курса';
       
@@ -224,7 +226,7 @@ const CreateCourse = () => {
               </button>
               <button
                 type="button"
-                onClick={() => navigate('/courses')}
+                onClick={() => navigate('/teacher/dashboard')}
                 className="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors font-medium"
               >
                 Отмена
